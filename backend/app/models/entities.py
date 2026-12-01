@@ -45,6 +45,7 @@ class Study(Base):
     __tablename__ = "studies"
     __table_args__ = (
         CheckConstraint("laterality IN ('left', 'right')", name="laterality_allowed"),
+        UniqueConstraint("subject_code", "laterality", name="uq_studies_subject_code_laterality"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

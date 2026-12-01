@@ -224,6 +224,13 @@ Contrato inicial propuesto. Se implementará y documentará mediante OpenAPI/Swa
 | `GET` | `/api/studies/{id}/evaluations` | Consultar historial de evaluaciones |
 | `PATCH` | `/api/evaluations/{id}/review` | Registrar revisión y observaciones |
 
+`subject_code` es un código anónimo de 1 a 32 caracteres ASCII: letras, números
+y guiones. No introduzca nombres ni números de expediente: la validación del formato
+no sustituye la revisión de anonimización. Para un mismo código
+se admite un estudio `left` y otro `right`, pero no dos estudios del mismo lado.
+`GET /api/studies` acepta `limit` (1–100, por defecto 20) y `offset` (desde 0),
+y devuelve los estudios del más reciente al más antiguo.
+
 Ejemplo de respuesta esperada para una evaluación (datos sintéticos, no un caso clínico real):
 
 ```json
