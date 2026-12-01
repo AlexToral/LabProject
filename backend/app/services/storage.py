@@ -47,7 +47,7 @@ class ImageStorage:
 
     def save(self, file: UploadFile | BinaryIO) -> str:
         """Save normalized image bytes and return a random key, never the client filename."""
-        stream = file.file if isinstance(file, UploadFile) else file
+        stream = getattr(file, "file", file)
         source = stream.read(self.max_bytes + 1)
         if len(source) > self.max_bytes:
             raise ImageTooLargeError("La imagen supera el tamaño máximo")
