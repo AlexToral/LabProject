@@ -71,6 +71,36 @@ def test_dry_run_writes_nothing(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_dry_run_does_not_create_destination(tmp_path):
+    client = FakeR2({"a": b"one"})
+    dest = tmp_path / "missing" / "data"
+
+    stats = dd.sync(client, "bucket", "", dest, dry_run=True)
+
+    assert stats["downloaded"] == 1
+    assert client.downloads == []
+    assert not dest.exists()
+
+
+def test_manifest_excludes_failed_downloads(tmp_path):
+    class FailingR2(FakeR2):
+        def download_file(self, bucket, key, filename):
+            if key == "bad.png":
+                raise OSError("download failed")
+            super().download_file(bucket, key, filename)
+
+    client = FailingR2({"ok.png": b"ok", "bad.png": b"bad"})
+
+    stats = dd.sync(client, "bucket", "", tmp_path)
+
+    assert stats["downloaded"] == 1
+    assert stats["failed"] == 1
+    assert not (tmp_path / "bad.png").exists()
+    manifest = (tmp_path / dd.MANIFEST_FILE).read_text(encoding="utf-8")
+    assert "ok.png" in manifest
+    assert "bad.png" not in manifest
+
+
 @pytest.mark.parametrize("key", ["../evil", "a/../../evil", "/abs/../../evil", "C:/evil"])
 def test_rejects_keys_that_escape_destination(tmp_path, key):
     with pytest.raises(ValueError):

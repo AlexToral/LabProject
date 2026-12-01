@@ -148,7 +148,8 @@ def download(client, bucket: str, obj: RemoteObject, target: Path) -> None:
 
 
 def sync(client, bucket: str, prefix: str, dest: Path, dry_run: bool = False) -> dict:
-    dest.mkdir(parents=True, exist_ok=True)
+    if not dry_run:
+        dest.mkdir(parents=True, exist_ok=True)
     state = load_state(dest)
     stats = {"total": 0, "downloaded": 0, "skipped": 0, "failed": 0, "bytes": 0}
     seen: list[RemoteObject] = []
@@ -162,10 +163,9 @@ def sync(client, bucket: str, prefix: str, dest: Path, dry_run: bool = False) ->
             print(f"  [error] {exc}", file=sys.stderr)
             stats["failed"] += 1
             continue
-        seen.append(obj)
-
         if is_up_to_date(obj, target, state):
             stats["skipped"] += 1
+            seen.append(obj)
             continue
         if dry_run:
             print(f"  [descargaría] {obj.key} ({format_size(obj.size)})")
@@ -178,6 +178,7 @@ def sync(client, bucket: str, prefix: str, dest: Path, dry_run: bool = False) ->
             stats["failed"] += 1
             continue
         state[obj.key] = {"etag": obj.etag, "size": obj.size}
+        seen.append(obj)
         stats["downloaded"] += 1
         print(f"  [ok] {obj.key} ({format_size(obj.size)})")
         if stats["downloaded"] % 50 == 0:
