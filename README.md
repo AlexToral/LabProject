@@ -349,11 +349,17 @@ POSTGRES_USER=mloperculo
 POSTGRES_PASSWORD=change_me_local_only
 DATABASE_URL=postgresql://mloperculo:change_me_local_only@db:5432/mloperculo
 UPLOAD_DIR=/app/uploads
+MAX_UPLOAD_BYTES=10485760
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 VITE_API_URL=http://localhost:8000
 ```
 
 La contraseña es un ejemplo para desarrollo local. Si se cambia, actualizar también `DATABASE_URL`. No almacenar el archivo `.env` en Git. El servicio de base de datos usa el nombre `db` dentro de la red de Compose. El backend ejecuta `alembic upgrade head` antes de aceptar peticiones, y la base de datos (`pgdata`) y las imágenes (`uploads`) usan volúmenes persistentes.
+
+`UPLOAD_DIR` define el volumen privado de imágenes. `MAX_UPLOAD_BYTES` limita cada
+archivo a 10485760 bytes (10 MiB) por defecto. El servicio de almacenamiento
+acepta únicamente PNG/JPEG decodificables, asigna claves UUID independientes del
+nombre original y elimina metadatos al volver a codificar la imagen.
 
 Si se cambian `POSTGRES_USER`, `POSTGRES_PASSWORD` o `POSTGRES_DB` después del primer arranque, PostgreSQL conserva los valores originales del volumen; para aplicarlos hay que recrear el volumen (`docker compose down -v`, lo que borra los datos).
 
