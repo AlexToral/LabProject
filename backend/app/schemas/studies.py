@@ -45,5 +45,6 @@ class StudyRead(BaseModel):
     subject_code: str
     laterality: Literal["left", "right"]
     created_at: datetime
+    latest_evaluation_status: str | None
     images: list[ImageRead]
     measurements: list[MeasurementRead]
