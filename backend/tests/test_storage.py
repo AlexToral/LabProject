@@ -5,6 +5,7 @@ import io
 import pytest
 from fastapi import UploadFile
 from PIL import Image
+from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from app.services.storage import (
     ImageStorage,
@@ -53,6 +54,15 @@ def test_jpeg_exif_is_removed(tmp_path):
     with storage.open(key) as stored, Image.open(stored) as image:
         assert image.format == "JPEG"
         assert len(image.getexif()) == 0
+
+
+def test_accepts_starlette_upload_file_used_by_fastapi(tmp_path):
+    storage = ImageStorage(tmp_path / "uploads", max_bytes=1024 * 1024)
+    file = StarletteUploadFile(file=io.BytesIO(image_bytes()), filename="scan.png")
+
+    key = storage.save(file)
+
+    assert (storage.upload_dir / key).is_file()
 
 
 def test_16_bit_png_pixels_are_preserved(tmp_path):
