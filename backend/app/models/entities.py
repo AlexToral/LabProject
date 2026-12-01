@@ -63,6 +63,12 @@ class Study(Base):
         back_populates="study", cascade="all, delete-orphan", passive_deletes=True
     )
 
+    @property
+    def latest_evaluation_status(self) -> str | None:
+        if not self.evaluations:
+            return None
+        return max(self.evaluations, key=lambda item: (item.created_at, item.id)).status
+
 
 class Image(Base):
     __tablename__ = "images"
