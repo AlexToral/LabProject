@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 from app.api import studies
 from app.database import get_db
 from app.main import app
-from app.models import Base, Image, Study
+from app.models import Base, Evaluation, Image, Study
 
 
 @pytest.fixture
@@ -85,6 +85,23 @@ def test_list_pagination_and_order(api):
     assert [study["id"] for study in response.json()] == [ids[1]]
     assert client.get("/api/studies", params={"limit": 0}).status_code == 422
     assert client.get("/api/studies", params={"offset": -1}).status_code == 422
+
+
+def test_list_reports_latest_evaluation_status(api):
+    client, sessions, _ = api
+    study_id = create(client).json()["id"]
+    with sessions() as db:
+        db.add_all([
+            Evaluation(study_id=study_id, criteria_met=False, status="not_evaluable",
+                       rule_version="1.0", measurements_snapshot={}),
+            Evaluation(study_id=study_id, criteria_met=True, status="criteria_met",
+                       rule_version="1.0", measurements_snapshot={}),
+        ])
+        db.commit()
+
+    response = client.get("/api/studies")
+    assert response.status_code == 200
+    assert response.json()[0]["latest_evaluation_status"] == "criteria_met"
 
 
 def test_bilateral_studies_are_independent_and_duplicate_side_conflicts(api):

@@ -18,7 +18,11 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _with_children():
-    return (selectinload(Study.images), selectinload(Study.measurements))
+    return (
+        selectinload(Study.images),
+        selectinload(Study.measurements),
+        selectinload(Study.evaluations),
+    )
 
 
 def _get_study(db: Session, study_id: int) -> Study:
