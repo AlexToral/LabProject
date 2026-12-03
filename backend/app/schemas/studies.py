@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.images import Modality
+
 
 class StudyCreate(BaseModel):
     subject_code: str = Field(
@@ -20,8 +22,9 @@ class ImageRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    study_id: int
     angle: int
-    modality: str
+    modality: Modality
     created_at: datetime
 
 
