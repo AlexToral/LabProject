@@ -110,7 +110,7 @@ class Measurement(Base):
     angle: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     diameter_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
     velocity_cm_s: Mapped[float | None] = mapped_column(Float, nullable=True)
-    # Los valores permitidos de patency/quality se definen con el especialista (issue E3-01).
+    # Valores permitidos documentados en docs/measurements.md (issue E3-01).
     patency: Mapped[str | None] = mapped_column(String(20), nullable=True)
     quality: Mapped[str | None] = mapped_column(String(20), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -134,6 +134,10 @@ class Evaluation(Base):
         String(16), nullable=False, server_default="pending"
     )
     review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    diameter_criterion: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    velocity_criterion: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    reasons: Mapped[Any] = mapped_column(JSON_TYPE, nullable=True)
     # Copia exacta de las mediciones usadas, para que la evaluación sea reproducible.
     measurements_snapshot: Mapped[Any] = mapped_column(JSON_TYPE, nullable=False)
     created_at: Mapped[datetime] = _timestamp()

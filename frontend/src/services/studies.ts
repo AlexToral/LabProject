@@ -1,7 +1,7 @@
 import { API_URL, ApiError } from './api'
 import type { Study, StudyCreate } from '../types/studies'
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { Accept: 'application/json', ...init.headers },
@@ -15,7 +15,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const message = typeof detail === 'string'
       ? detail
       : response.status === 422
-        ? 'Revisa el código y la lateralidad.'
+        ? (init.method === 'POST' && path === '/api/studies' ? 'Revisa el código y la lateralidad.' : 'Revisa los datos enviados.')
         : `La solicitud falló (${response.status}).`
     throw new ApiError(response.status, message)
   }
