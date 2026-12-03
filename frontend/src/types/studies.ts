@@ -1,10 +1,11 @@
 export type Laterality = 'left' | 'right'
 export type Modality = 'b_mode' | 'color_doppler' | 'spectral_doppler'
+export type Angle = 0 | 90 | 180
 
 export interface StudyImage {
   id: number
   study_id: number
-  angle: 0 | 90 | 180
+  angle: Angle
   modality: Modality
   created_at: string
 }
@@ -13,7 +14,7 @@ export type Image = StudyImage
 
 export interface Measurement {
   id: number
-  angle: 0 | 90 | 180
+  angle: Angle
   diameter_mm: number | null
   velocity_cm_s: number | null
   patency: string | null
