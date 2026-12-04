@@ -8,7 +8,7 @@
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
 ![Docker](https://img.shields.io/badge/Entorno-Docker%20Compose-2496ED)
 
-> **Estado del proyecto:** MVP en desarrollo. La base del proyecto (estructura, API con `/health`, esquema de PostgreSQL, frontend y Docker Compose) está implementada y verificada; los endpoints de estudios, mediciones y evaluaciones descritos abajo son la implementación prevista para las etapas siguientes.
+> **Estado del proyecto:** MVP en desarrollo. La base del proyecto, los endpoints de estudios, imágenes, mediciones y evaluaciones, el frontend y Docker Compose están implementados. La validación clínica y el despliegue para uso asistencial permanecen fuera del alcance del MVP.
 >
 > **Uso previsto:** prototipo de investigación y apoyo a la revisión por especialistas. No es un dispositivo médico validado ni sustituye el diagnóstico de un radiólogo.
 
@@ -411,6 +411,8 @@ Los volúmenes de datos se conservarán al detener los servicios. Evitar `docker
 | T09 | Estudios derecho e izquierdo del mismo sujeto | Mantener análisis independientes |
 
 Los ejemplos anteriores son pruebas de software, no resultados de validación clínica.
+
+La correspondencia entre casos y pruebas ejecutables, junto con la verificación del flujo completo y de persistencia, está en [docs/testing.md](docs/testing.md).
 
 ### Criterios de aceptación del MVP
 

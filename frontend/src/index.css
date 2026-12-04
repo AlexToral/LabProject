@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { background: white !important; color: black !important; font-size: 10pt; }
+  body > #root > div > header, body > #root > div > footer, .print-hide { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .report-page { box-shadow: none !important; }
+  .report-header { display: block !important; }
+  .report-section, tr, img { break-inside: avoid; }
+  .report-page table { font-size: 8pt; }
+  .report-page img { max-height: 27mm; }
+}

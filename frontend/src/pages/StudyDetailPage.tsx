@@ -71,6 +71,7 @@ export function StudyDetailPage() {
     <section>
       <Link to="/" className="text-sm text-blue-700 hover:underline">← Volver a estudios</Link>
       <h1 className="mt-4 text-2xl font-semibold">Estudio {study?.subject_code ?? id}</h1>
+      {study && <Link to={`/studies/${study.id}/report`} className="mt-2 inline-block text-sm text-blue-700 hover:underline">Ver reporte imprimible</Link>}
       {error ? <p role="alert" className="mt-3 text-red-700">{error}</p> : study ? (
         <div className="mt-4 space-y-8">
           <div className="rounded border bg-white p-5">
@@ -114,10 +115,25 @@ export function StudyDetailPage() {
               <h2 className="mb-3 text-lg font-semibold">Historial de evaluaciones</h2>
               <ol className="divide-y rounded border bg-white">
                 {evaluations.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
-                    <span>{new Date(item.created_at).toLocaleString('es-MX')} · v{item.rule_version}</span>
-                    <span>{STATUS_LABELS[item.status]} · {formatPct(item.compression_pct)}</span>
-                    <ReviewBadge status={item.review_status} />
+                  <li key={item.id} className="px-4 py-3 text-sm">
+                    <details>
+                      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
+                        <span>{new Date(item.created_at).toLocaleString('es-MX')} · v{item.rule_version}</span>
+                        <span>{STATUS_LABELS[item.status]} · {formatPct(item.compression_pct)}</span>
+                        <ReviewBadge status={item.review_status} />
+                      </summary>
+                      <div className="mt-3 border-t pt-3">
+                        <p className="font-medium">Instantánea de mediciones de esta evaluación</p>
+                        <div className="mt-2 overflow-x-auto"><table className="w-full text-left text-xs">
+                          <thead><tr><th>Ángulo</th><th>Diámetro</th><th>Velocidad</th><th>Permeabilidad</th><th>Calidad</th></tr></thead>
+                          <tbody>{([0, 90, 180] as const).map((angle) => {
+                            const m = item.measurements_snapshot[String(angle)]
+                            return <tr key={angle} className="border-t"><td>{angle}°</td><td>{m?.diameter_mm ?? '—'}</td><td>{m?.velocity_cm_s ?? '—'}</td><td>{m?.patency ?? '—'}</td><td>{m?.quality ?? '—'}</td></tr>
+                          })}</tbody>
+                        </table></div>
+                        {item.review_notes && <p className="mt-2">Observaciones: {item.review_notes}</p>}
+                      </div>
+                    </details>
                   </li>
                 ))}
               </ol>

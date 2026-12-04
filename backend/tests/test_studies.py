@@ -104,6 +104,38 @@ def test_list_reports_latest_evaluation_status(api):
     assert response.json()[0]["latest_evaluation_status"] == "criteria_met"
 
 
+def test_list_filters_on_latest_evaluation_and_study_fields(api):
+    client, sessions, _ = api
+    left_id = create(client, code="demo-A", side="left").json()["id"]
+    right_id = create(client, code="demo-A", side="right").json()["id"]
+    other_id = create(client, code="other", side="left").json()["id"]
+    with sessions() as db:
+        db.add_all([
+            Evaluation(study_id=left_id, criteria_met=False, status="not_evaluable",
+                       rule_version="1.0", review_status="outdated", measurements_snapshot={}),
+            Evaluation(study_id=left_id, criteria_met=True, status="criteria_met",
+                       rule_version="1.0", review_status="confirmed", measurements_snapshot={}),
+            Evaluation(study_id=right_id, criteria_met=False, status="criteria_not_met",
+                       rule_version="1.0", review_status="pending", measurements_snapshot={}),
+        ])
+        db.commit()
+
+    def ids(**params):
+        response = client.get("/api/studies", params=params)
+        assert response.status_code == 200
+        return [item["id"] for item in response.json()]
+
+    assert ids(laterality="right") == [right_id]
+    assert ids(subject_code="DEMO") == [right_id, left_id]
+    assert ids(evaluation_status="criteria_met") == [left_id]
+    assert ids(evaluation_status="not_evaluable") == []
+    assert ids(review_status="confirmed") == [left_id]
+    assert ids(evaluation_status="criteria_not_met", review_status="pending") == [right_id]
+    assert ids(evaluation_status="none") == [other_id]
+    assert ids(evaluation_status="none", review_status="pending") == []
+    assert client.get("/api/studies", params={"laterality": "both"}).status_code == 422
+
+
 def test_bilateral_studies_are_independent_and_duplicate_side_conflicts(api):
     client, _, _ = api
     left = create(client, side="left")
