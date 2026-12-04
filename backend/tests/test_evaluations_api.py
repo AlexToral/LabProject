@@ -144,6 +144,11 @@ def test_review_confirm_and_correct(api):  # noqa: F811
         json={"review_status": "corrected", "review_notes": "Ajustar diámetro basal"},
     )
     assert corrected.json()["review_notes"] == "Ajustar diámetro basal"
+    assert [event["status"] for event in corrected.json()["review_history"]] == [
+        "confirmed", "corrected"
+    ]
+    assert corrected.json()["review_history"][0]["notes"] is None
+    assert corrected.json()["review_history"][1]["notes"] == "Ajustar diámetro basal"
     assert client.get(f"/api/studies/{study_id}/evaluations").json()[0]["review_status"] == "corrected"
 
 
@@ -176,6 +181,9 @@ def test_t08_modified_measurement_outdates_reviewed_evaluation(api):  # noqa: F8
     history = client.get(f"/api/studies/{study_id}/evaluations").json()
     assert len(history) == 1
     assert history[0]["review_status"] == "outdated"
+    assert [event["status"] for event in history[0]["review_history"]] == [
+        "confirmed", "outdated"
+    ]
 
     blocked = client.patch(
         f"/api/evaluations/{evaluation_id}/review", json={"review_status": "confirmed"}

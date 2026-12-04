@@ -1,5 +1,6 @@
 """Create or update the current measurement of a study for one angle."""
 
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -50,6 +51,10 @@ def upsert_measurement(
     for evaluation in evaluations:
         if not clinically_equal(evaluation.measurements_snapshot, current):
             evaluation.review_status = "outdated"
+            evaluation.review_history = [
+                *(evaluation.review_history or []),
+                {"status": "outdated", "notes": None, "at": datetime.now(UTC).isoformat()},
+            ]
 
     db.commit()
     db.refresh(measurement)

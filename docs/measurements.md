@@ -16,4 +16,7 @@ sola medición vigente por estudio y ángulo.
 - Solo `quality = adequate` permite evaluar criterios; `limited`, `inadequate` o `null` producen «No evaluable».
 - Al guardar, las evaluaciones del estudio cuya instantánea difiere en diámetro, velocidad, permeabilidad o calidad pasan a `review_status = outdated` (no se borran). Cambiar solo `notes` no invalida la revisión.
 
-> Pendiente: validar con el especialista los valores de `patency` y `quality`.
+Los valores de `patency` y `quality` fueron confirmados por el especialista,
+según comunicación del responsable del proyecto del 3 de diciembre de 2026.
+Cada cambio de revisión se agrega a `review_history`; las revisiones anteriores
+permanecen disponibles aunque cambien las mediciones.

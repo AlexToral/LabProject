@@ -5,6 +5,9 @@ sin acceso a base de datos ni HTTP). Pruebas: `backend/tests/test_evaluation_rul
 
 > Resultado de apoyo a la investigación. No constituye un diagnóstico ni sustituye la valoración clínica.
 
+Las decisiones de la versión 1.0 fueron confirmadas por el especialista,
+según comunicación del responsable del proyecto del 3 de diciembre de 2026.
+
 ## Entrada
 
 Instantánea de mediciones por ángulo (`"0"`, `"90"`, `"180"`), idéntica a

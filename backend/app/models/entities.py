@@ -135,6 +135,9 @@ class Evaluation(Base):
     )
     review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_history: Mapped[Any] = mapped_column(
+        JSON_TYPE, nullable=False, default=list, server_default="[]"
+    )
     diameter_criterion: Mapped[str | None] = mapped_column(String(16), nullable=True)
     velocity_criterion: Mapped[str | None] = mapped_column(String(16), nullable=True)
     reasons: Mapped[Any] = mapped_column(JSON_TYPE, nullable=True)

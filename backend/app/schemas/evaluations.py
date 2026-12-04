@@ -28,6 +28,7 @@ class EvaluationRead(BaseModel):
     review_status: ReviewStatus
     review_notes: str | None
     reviewed_at: datetime | None
+    review_history: list[dict[str, Any]]
     measurements_snapshot: dict[str, Any]
     created_at: datetime
 

@@ -41,6 +41,7 @@ def _to_read(evaluation: Evaluation, study: Study) -> EvaluationRead:
         review_status=evaluation.review_status,
         review_notes=evaluation.review_notes,
         reviewed_at=evaluation.reviewed_at,
+        review_history=evaluation.review_history or [],
         measurements_snapshot=snapshot,
         created_at=evaluation.created_at,
     )
@@ -106,6 +107,14 @@ def review_evaluation(evaluation_id: int, payload: ReviewUpdate, db: DbSession) 
     evaluation.review_status = payload.review_status
     evaluation.review_notes = (payload.review_notes or "").strip() or None
     evaluation.reviewed_at = datetime.now(UTC)
+    evaluation.review_history = [
+        *(evaluation.review_history or []),
+        {
+            "status": evaluation.review_status,
+            "notes": evaluation.review_notes,
+            "at": evaluation.reviewed_at.isoformat(),
+        },
+    ]
     db.commit()
     db.refresh(evaluation)
     return _to_read(evaluation, evaluation.study)
