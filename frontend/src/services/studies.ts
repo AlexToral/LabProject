@@ -22,8 +22,19 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
-export function listStudies(limit = 20, offset = 0, signal?: AbortSignal): Promise<Study[]> {
-  return request<Study[]>(`/api/studies?limit=${limit}&offset=${offset}`, { signal })
+export interface StudyFilters {
+  laterality?: string
+  evaluation_status?: string
+  review_status?: string
+  subject_code?: string
+}
+
+export function listStudies(limit = 20, offset = 0, signal?: AbortSignal, filters: StudyFilters = {}): Promise<Study[]> {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value)
+  }
+  return request<Study[]>(`/api/studies?${params.toString()}`, { signal })
 }
 
 export function getStudy(id: number, signal?: AbortSignal): Promise<Study> {

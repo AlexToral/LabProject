@@ -5,6 +5,7 @@ import { NewStudyPage } from './pages/NewStudyPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { StudiesPage } from './pages/StudiesPage'
 import { StudyDetailPage } from './pages/StudyDetailPage'
+import { StudyReportPage } from './pages/StudyReportPage'
 
 const router = createBrowserRouter([
   {
@@ -13,6 +14,7 @@ const router = createBrowserRouter([
       { path: '/', element: <StudiesPage /> },
       { path: '/studies/new', element: <NewStudyPage /> },
       { path: '/studies/:id', element: <StudyDetailPage /> },
+      { path: '/studies/:id/report', element: <StudyReportPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

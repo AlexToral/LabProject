@@ -1,16 +1,16 @@
 """CRUD for anonymized studies."""
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Study
+from app.models import Evaluation, Study
 from app.schemas.studies import StudyCreate, StudyRead
 
 router = APIRouter(prefix="/api/studies", tags=["studies"])
@@ -62,7 +62,21 @@ def list_studies(
     db: DbSession,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
+    laterality: Literal["left", "right"] | None = None,
+    evaluation_status: Literal["criteria_met", "criteria_not_met", "not_evaluable", "none"] | None = None,
+    review_status: Literal["pending", "confirmed", "corrected", "outdated"] | None = None,
+    subject_code: str | None = Query(default=None, max_length=32),
 ) -> list[Study]:
+    if evaluation_status == "none" and review_status is not None:
+        return []
+    latest_evaluation_id = (
+        select(Evaluation.id)
+        .where(Evaluation.study_id == Study.id)
+        .order_by(Evaluation.created_at.desc(), Evaluation.id.desc())
+        .limit(1)
+        .correlate(Study)
+        .scalar_subquery()
+    )
     statement = (
         select(Study)
         .options(*_with_children())
@@ -70,6 +84,20 @@ def list_studies(
         .limit(limit)
         .offset(offset)
     )
+    if laterality is not None:
+        statement = statement.where(Study.laterality == laterality)
+    if subject_code:
+        statement = statement.where(
+            func.lower(Study.subject_code).contains(subject_code.lower(), autoescape=True)
+        )
+    if evaluation_status == "none":
+        statement = statement.where(latest_evaluation_id.is_(None))
+    elif evaluation_status is not None or review_status is not None:
+        statement = statement.join(Evaluation, Evaluation.id == latest_evaluation_id)
+        if evaluation_status is not None:
+            statement = statement.where(Evaluation.status == evaluation_status)
+    if review_status is not None:
+        statement = statement.where(Evaluation.review_status == review_status)
     return list(db.scalars(statement))
 
 

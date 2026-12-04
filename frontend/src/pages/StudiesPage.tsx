@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { deleteStudy, listStudies } from '../services/studies'
+import type { StudyFilters } from '../services/studies'
 import type { Study } from '../types/studies'
 
 const PAGE_SIZE = 20
@@ -14,17 +15,26 @@ export function StudiesPage() {
   const [deleting, setDeleting] = useState<Study | null>(null)
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
+  const [draft, setDraft] = useState<StudyFilters>({})
+  const [filters, setFilters] = useState<StudyFilters>({})
 
   useEffect(() => {
     const controller = new AbortController()
-    listStudies(PAGE_SIZE, page * PAGE_SIZE, controller.signal)
-      .then(setStudies)
+    listStudies(PAGE_SIZE, page * PAGE_SIZE, controller.signal, filters)
+      .then((items) => { setStudies(items); setError('') })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'No se pudieron cargar los estudios.')
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [page, revision])
+  }, [page, revision, filters])
+
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setLoading(true)
+    setPage(0)
+    setFilters({ ...draft })
+  }
 
   function goToPage(next: number) {
     setLoading(true)
@@ -56,9 +66,30 @@ export function StudiesPage() {
       <h1 className="text-2xl font-semibold">Estudios</h1>
       <Link to="/studies/new" className="rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white">Nuevo estudio</Link>
     </div>
+    <form onSubmit={applyFilters} className="mb-5 grid gap-3 rounded border bg-white p-4 md:grid-cols-5">
+      <label className="text-sm">Buscar código
+        <input aria-label="Buscar código" maxLength={32} value={draft.subject_code ?? ''} onChange={(event) => setDraft({ ...draft, subject_code: event.target.value })} className="mt-1 w-full rounded border px-2 py-1" />
+      </label>
+      <label className="text-sm">Lateralidad
+        <select value={draft.laterality ?? ''} onChange={(event) => setDraft({ ...draft, laterality: event.target.value })} className="mt-1 w-full rounded border px-2 py-1">
+          <option value="">Todas</option><option value="left">Izquierda</option><option value="right">Derecha</option>
+        </select>
+      </label>
+      <label className="text-sm">Evaluación
+        <select value={draft.evaluation_status ?? ''} onChange={(event) => setDraft({ ...draft, evaluation_status: event.target.value })} className="mt-1 w-full rounded border px-2 py-1">
+          <option value="">Todas</option><option value="none">Sin evaluación</option><option value="criteria_met">Cumple criterios</option><option value="criteria_not_met">No cumple ambos</option><option value="not_evaluable">No evaluable</option>
+        </select>
+      </label>
+      <label className="text-sm">Revisión
+        <select value={draft.review_status ?? ''} onChange={(event) => setDraft({ ...draft, review_status: event.target.value })} className="mt-1 w-full rounded border px-2 py-1">
+          <option value="">Todas</option><option value="pending">Pendiente</option><option value="confirmed">Confirmada</option><option value="corrected">Corregida</option><option value="outdated">Desactualizada</option>
+        </select>
+      </label>
+      <button type="submit" className="self-end rounded bg-blue-700 px-3 py-2 text-sm text-white">Aplicar filtros</button>
+    </form>
     {error && <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-800">{error}</p>}
     {loading ? <p>Cargando estudios…</p> : studies.length === 0 ? (
-      <p className="rounded border bg-white p-6 text-slate-600">{page === 0 ? 'Todavía no hay estudios.' : 'No hay más estudios.'}</p>
+      <p className="rounded border bg-white p-6 text-slate-600">{page > 0 ? 'No hay más estudios.' : Object.values(filters).some(Boolean) ? 'No hay estudios que coincidan con los filtros.' : 'Todavía no hay estudios.'}</p>
     ) : <div className="overflow-x-auto rounded border bg-white">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-100"><tr>
